@@ -9,13 +9,148 @@
 <body>
   <div class="app-layout">
     <aside class="sidebar">
-      <h2>Sistema de Facturación</h2>
+      <div class="sidebar-header">
+        <h2>Sistema de Facturación</h2>
+        <p class="subtitulo-panel">Gestión y reporte en JavaScript</p>
+      </div>
+
+      <div class="acciones-top">
+        <button type="button" id="btnNuevaFactura" class="btn btn-primario">+ Nueva factura</button>
+        <button type="button" id="btnEditarFactura" class="btn btn-secundario">Editar actual</button>
+      </div>
+
       <h3>Listado de facturas</h3>
       <ul id="listaFacturas" class="lista-facturas"></ul>
-      <button type="button" id="btnImprimir" class="btn-imprimir">Imprimir reporte</button>
+
+      <div class="acciones-bottom">
+        <button type="button" id="btnResetEjemplo" class="btn btn-ghost">Restaurar ejemplo</button>
+        <button type="button" id="btnImprimir" class="btn btn-imprimir">Imprimir reporte</button>
+      </div>
     </aside>
 
     <main class="main-content">
+      <section id="panelEditor" class="editor-card oculto" aria-label="Editor de factura">
+        <div class="editor-header">
+          <h3 id="tituloEditor">Nueva factura</h3>
+          <button type="button" id="btnCerrarEditor" class="btn-icono" title="Cerrar formulario">✕</button>
+        </div>
+
+        <form id="formFactura" class="form-factura">
+          <div class="grid-2">
+            <fieldset class="grupo-form">
+              <legend>Datos de la empresa</legend>
+              <label>Nombre comercial
+                <input type="text" id="empNombre" required />
+              </label>
+              <label>Razón social
+                <input type="text" id="empRazon" required />
+              </label>
+              <label>RUC
+                <input type="text" id="empRuc" required />
+              </label>
+              <label>Dirección
+                <input type="text" id="empDireccion" required />
+              </label>
+              <label>Teléfono
+                <input type="text" id="empTelefono" required />
+              </label>
+              <label>Obligado a llevar contabilidad
+                <select id="empContabilidad">
+                  <option value="SÍ">SÍ</option>
+                  <option value="NO">NO</option>
+                </select>
+              </label>
+            </fieldset>
+
+            <fieldset class="grupo-form">
+              <legend>Datos de factura y cliente</legend>
+              <label>Nro. de factura
+                <input type="text" id="facNumero" placeholder="001-001-000000003" required />
+              </label>
+              <label>Fecha de emisión
+                <input type="text" id="facFecha" placeholder="09/12/2026" required />
+              </label>
+              <div class="grid-2-compact">
+                <label>Ambiente
+                  <select id="facAmbiente">
+                    <option value="PRUEBAS">PRUEBAS</option>
+                    <option value="PRODUCCIÓN">PRODUCCIÓN</option>
+                  </select>
+                </label>
+                <label>Tipo emisión
+                  <select id="facTipo">
+                    <option value="NORMAL">NORMAL</option>
+                    <option value="CONTINGENCIA">CONTINGENCIA</option>
+                  </select>
+                </label>
+              </div>
+              <label>Nombre del cliente
+                <input type="text" id="cliNombre" required />
+              </label>
+              <div class="grid-2-compact">
+                <label>Identificación (RUC/CI)
+                  <input type="text" id="cliIdentificacion" required />
+                </label>
+                <label>Teléfono cliente
+                  <input type="text" id="cliTelefono" required />
+                </label>
+              </div>
+              <label>Dirección cliente
+                <input type="text" id="cliDireccion" required />
+              </label>
+              <label>Correo electrónico
+                <input type="email" id="cliCorreo" required />
+              </label>
+            </fieldset>
+          </div>
+
+          <fieldset class="grupo-form">
+            <div class="items-header">
+              <legend>Detalle de productos / servicios</legend>
+              <button type="button" id="btnAgregarItem" class="btn btn-pequeno">+ Agregar ítem</button>
+            </div>
+            <div class="tabla-scroll">
+              <table class="tabla-editor">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th>Cant.</th>
+                    <th>P. Unit. ($)</th>
+                    <th>Desc. ($)</th>
+                    <th>IVA 15%</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="cuerpoItemsEditor"></tbody>
+              </table>
+            </div>
+          </fieldset>
+
+          <div class="grid-3">
+            <label>Forma de pago
+              <select id="facFormaPago">
+                <option value="Transferencia bancaria">Transferencia bancaria</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta de crédito / débito">Tarjeta de crédito / débito</option>
+                <option value="Crédito">Crédito</option>
+              </select>
+            </label>
+            <label>Plazo
+              <input type="text" id="facPlazo" placeholder="0 días" required />
+            </label>
+            <label>Propina ($)
+              <input type="number" step="0.01" min="0" id="facPropina" value="0.00" />
+            </label>
+          </div>
+
+          <div class="editor-footer">
+            <button type="button" id="btnCancelarEditor" class="btn btn-ghost-claro">Cancelar</button>
+            <button type="submit" class="btn btn-guardar">Guardar factura</button>
+          </div>
+        </form>
+      </section>
+
       <div id="contenedorReporte" class="factura-hoja"></div>
     </main>
   </div>

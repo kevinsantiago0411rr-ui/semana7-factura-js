@@ -1,17 +1,24 @@
 # Semana 7 - Reporte de Facturación con JavaScript
 
-Proyecto de la **Semana 7** desarrollado con **JavaScript**, **HTML5** y **CSS3** dentro de la carpeta `semana 7 programa con javascript`.
+Proyecto de la **Semana 7** desarrollado con **JavaScript**, **HTML5** y **CSS3** en la carpeta `semana 7 programa con javascript`.
+
+## Funcionalidades incluidas
+- **Agregar nueva factura:** crea facturas con número, fecha, ambiente, tipo de emisión, datos de empresa, datos de cliente, ítems dinámicos, forma de pago, plazo y propina.
+- **Modificar datos de facturación:** edita la factura seleccionada en tiempo real y recalcula automáticamente subtotales, descuentos, IVA (15%), propina y total.
+- **Persistencia local:** guarda las facturas creadas y modificadas en `localStorage` (con botón para restaurar los datos de ejemplo).
+- **Reporte e impresión:** genera el comprobante en el DOM y permite imprimir o guardar en PDF con `window.print()` y `@media print`.
 
 ## Estructura del repositorio
 - `README.md`: documentación del proyecto y pasos realizados.
-- `semana 7 programa con javascript/index.html`: interfaz del reporte de factura, listado lateral y botón de impresión.
-- `semana 7 programa con javascript/styles.css`: estilos para pantalla y regla `@media print` para impresión o guardado en PDF.
-- `semana 7 programa con javascript/reporte.js`: datos de facturas, cálculo de subtotales, descuentos, IVA (15%), total, forma de pago, renderizado dinámico del DOM y ejecución de `window.print()`.
+- `semana 7 programa con javascript/index.html`: interfaz del visor de facturas, formulario de creación/edición, listado lateral y botón de impresión.
+- `semana 7 programa con javascript/styles.css`: estilos responsivos, formulario de edición y regla `@media print`.
+- `semana 7 programa con javascript/reporte.js`: lógica de facturación, alta y edición de facturas, cálculo de IVA (15%), persistencia en `localStorage`, renderizado del DOM y llamada a `window.print()`.
 
-## Pasos realizados desde cero (Terminal de VS Code / macOS)
-1. Se creó la carpeta local `~/Proyectos/semana7-factura-js` y la subcarpeta `semana 7 programa con javascript`.
-2. Se construyeron `index.html`, `styles.css` y `reporte.js` para generar el reporte de factura en JavaScript y habilitar su impresión.
-3. Se redactó este `README.md`, se inicializó Git en `main`, se creó el repositorio `semana7-factura-js` en GitHub y se subieron los archivos.
+## Pasos realizados (Terminal de VS Code / macOS)
+1. Se creó el repositorio `semana7-factura-js` en GitHub y el directorio local `~/Proyectos/semana7-factura-js`.
+2. Se creó la carpeta `semana 7 programa con javascript` con `index.html`, `styles.css` y `reporte.js` para generar el reporte de factura en JavaScript y habilitar su impresión.
+3. Se incorporaron formularios para agregar nuevas facturas y modificar los datos de facturación existentes con persistencia en `localStorage`.
+4. Se actualizó este `README.md` y se subieron los cambios a la rama `main` en `https://github.com/kevinsantiago0411rr-ui/semana7-factura-js`.
 
 ## Ejecución
-Abre `semana 7 programa con javascript/index.html` en tu navegador (o ejecuta `open "semana 7 programa con javascript/index.html"` en macOS) para ver el reporte o imprimirlo.
+Abre `semana 7 programa con javascript/index.html` en tu navegador (o ejecuta `open "semana 7 programa con javascript/index.html"` en macOS).
