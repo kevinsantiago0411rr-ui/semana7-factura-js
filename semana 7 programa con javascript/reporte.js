@@ -1,89 +1,63 @@
-const STORAGE_KEY = "semana7_facturas_v1";
+const STORAGE_FACTURAS_KEY = "semana7_facturas_v2";
+const STORAGE_SEQ_KEY = "semana7_secuencia_v2";
 const TARIFA_IVA = 0.15;
 
-const facturasIniciales = [
-  {
-    id: 1,
-    numero: "001-001-000000001",
-    fechaEmision: "08/12/2026",
-    ambiente: "PRUEBAS",
-    tipoEmision: "NORMAL",
-    empresa: {
-      nombre: "TECNO STORE",
-      razonSocial: "Comercial Demostración S.A.",
-      ruc: "0000000000001",
-      direccion: "Av. Cevallos y Mera, Ambato - Ecuador",
-      telefono: "032 800 000",
-      obligadoContabilidad: "SÍ"
-    },
-    cliente: {
-      nombre: "Juan Pérez",
-      identificacion: "0000000001",
-      direccion: "Ambato",
-      telefono: "0000000001",
-      correo: "juan@ejemplo.com"
-    },
-    items: [
-      { codigo: "P001", descripcion: "Laptop Lenovo", cantidad: 1, precioUnitario: 650.00, descuento: 0.00, gravaIva: true },
-      { codigo: "P002", descripcion: "Mouse inalámbrico", cantidad: 2, precioUnitario: 15.00, descuento: 0.00, gravaIva: true },
-      { codigo: "P003", descripcion: "Teclado USB", cantidad: 1, precioUnitario: 25.00, descuento: 0.00, gravaIva: true }
-    ],
-    propina: 0.00,
-    formaPago: "Transferencia bancaria",
-    plazo: "0 días"
-  },
-  {
-    id: 2,
-    numero: "001-001-000000002",
-    fechaEmision: "08/12/2026",
-    ambiente: "PRUEBAS",
-    tipoEmision: "NORMAL",
-    empresa: {
-      nombre: "TECNO STORE",
-      razonSocial: "Comercial Demostración S.A.",
-      ruc: "0000000000001",
-      direccion: "Av. Cevallos y Mera, Ambato - Ecuador",
-      telefono: "032 800 000",
-      obligadoContabilidad: "SÍ"
-    },
-    cliente: {
-      nombre: "Carlos Sánchez",
-      identificacion: "0604112233",
-      direccion: "Riobamba",
-      telefono: "0990001122",
-      correo: "carlos@ejemplo.com"
-    },
-    items: [
-      { codigo: "P004", descripcion: "Monitor LED 24\"", cantidad: 1, precioUnitario: 180.00, descuento: 10.00, gravaIva: true },
-      { codigo: "P005", descripcion: "Cable HDMI 2.0", cantidad: 2, precioUnitario: 8.00, descuento: 0.00, gravaIva: true }
-    ],
-    propina: 0.00,
-    formaPago: "Efectivo",
-    plazo: "0 días"
-  }
-];
+const empresaPorDefecto = {
+  nombre: "TECNO STORE",
+  razonSocial: "Comercial Demostración S.A.",
+  ruc: "0000000000001",
+  direccion: "Av. Cevallos y Mera, Ambato - Ecuador",
+  telefono: "032 800 000",
+  obligadoContabilidad: "SÍ"
+};
 
-function cargarFacturas() {
+function extraerSecuencia(numeroFactura) {
+  const partes = String(numeroFactura || "").split("-");
+  const ultimo = partes[partes.length - 1] || "0";
+  const num = parseInt(ultimo, 10);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+}
+
+function cargarEstado() {
+  let lista = [];
+  let seq = 0;
+
   try {
-    const guardadas = localStorage.getItem(STORAGE_KEY);
-    if (guardadas) {
-      const parsed = JSON.parse(guardadas);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+    const rawFacturas = localStorage.getItem(STORAGE_FACTURAS_KEY);
+    if (rawFacturas) {
+      const parsed = JSON.parse(rawFacturas);
+      if (Array.isArray(parsed)) {
+        lista = parsed;
+      }
+    }
+    const rawSeq = localStorage.getItem(STORAGE_SEQ_KEY);
+    if (rawSeq !== null) {
+      const parsedSeq = parseInt(rawSeq, 10);
+      if (Number.isFinite(parsedSeq) && parsedSeq >= 0) {
+        seq = parsedSeq;
       }
     }
   } catch (err) {
     console.warn("No se pudo leer localStorage:", err);
   }
-  return structuredClone(facturasIniciales);
+
+  for (const f of lista) {
+    const n = extraerSecuencia(f.numero);
+    if (n > seq) seq = n;
+  }
+
+  return { lista, seq };
 }
 
-function guardarFacturas() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(facturas));
+function guardarEstado() {
+  localStorage.setItem(STORAGE_FACTURAS_KEY, JSON.stringify(facturas));
+  localStorage.setItem(STORAGE_SEQ_KEY, String(ultimoCorrelativo));
 }
 
-let facturas = cargarFacturas();
-let facturaSeleccionadaId = facturas[0].id;
+const estadoInicial = cargarEstado();
+let facturas = estadoInicial.lista;
+let ultimoCorrelativo = estadoInicial.seq;
+let facturaSeleccionadaId = facturas.length > 0 ? facturas[0].id : null;
 let modoEditor = null;
 let itemsBorrador = [];
 
@@ -97,6 +71,10 @@ function escaparHtml(texto) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function formatearNumeroFactura(correlativo) {
+  return `001-001-${String(correlativo).padStart(9, "0")}`;
 }
 
 function calcularTotalesFactura(factura) {
@@ -234,6 +212,15 @@ function generarHtmlFactura(factura, calc) {
   `;
 }
 
+function generarHtmlEstadoVacio() {
+  return `
+    <div class="estado-vacio">
+      <h3>Sin facturas registradas</h3>
+      <p>El sistema inicia sin facturas. Haz clic en <strong>+ Nueva factura</strong> para crear el primer comprobante con numeración consecutiva.</p>
+    </div>
+  `;
+}
+
 function sincronizarItemsDesdeDom() {
   const filas = [...document.querySelectorAll("#cuerpoItemsEditor tr")];
   itemsBorrador = filas.map((tr) => ({
@@ -274,25 +261,27 @@ function renderizarItemsEditor() {
   });
 }
 
-function siguienteNumeroFactura() {
-  return `001-001-${String(facturas.length + 1).padStart(9, "0")}`;
-}
-
 function abrirEditor(tipo) {
+  const base = facturas.find((f) => f.id === facturaSeleccionadaId) || facturas[0] || null;
+  if (tipo === "editar" && !base) return;
+
   modoEditor = tipo;
   const panel = document.getElementById("panelEditor");
   const titulo = document.getElementById("tituloEditor");
-  const base = facturas.find((f) => f.id === facturaSeleccionadaId) || facturas[0];
+  const empresaBase = base ? base.empresa : empresaPorDefecto;
+
+  document.getElementById("empNombre").value = empresaBase.nombre;
+  document.getElementById("empRazon").value = empresaBase.razonSocial;
+  document.getElementById("empRuc").value = empresaBase.ruc;
+  document.getElementById("empDireccion").value = empresaBase.direccion;
+  document.getElementById("empTelefono").value = empresaBase.telefono;
+  document.getElementById("empContabilidad").value = empresaBase.obligadoContabilidad;
 
   if (tipo === "nueva") {
-    titulo.textContent = "Agregar nueva factura";
-    document.getElementById("empNombre").value = base.empresa.nombre;
-    document.getElementById("empRazon").value = base.empresa.razonSocial;
-    document.getElementById("empRuc").value = base.empresa.ruc;
-    document.getElementById("empDireccion").value = base.empresa.direccion;
-    document.getElementById("empTelefono").value = base.empresa.telefono;
-    document.getElementById("empContabilidad").value = base.empresa.obligadoContabilidad;
-    document.getElementById("facNumero").value = siguienteNumeroFactura();
+    const siguienteSeq = ultimoCorrelativo + 1;
+    const numeroSugerido = formatearNumeroFactura(siguienteSeq);
+    titulo.textContent = `Agregar nueva factura (${numeroSugerido})`;
+    document.getElementById("facNumero").value = numeroSugerido;
     document.getElementById("facFecha").value = new Date().toLocaleDateString("es-EC");
     document.getElementById("facAmbiente").value = "PRUEBAS";
     document.getElementById("facTipo").value = "NORMAL";
@@ -305,16 +294,10 @@ function abrirEditor(tipo) {
     document.getElementById("facPlazo").value = "0 días";
     document.getElementById("facPropina").value = "0.00";
     itemsBorrador = [
-      { codigo: `P00${facturas.length + 1}`, descripcion: "Servicio o producto", cantidad: 1, precioUnitario: 20.0, descuento: 0.0, gravaIva: true }
+      { codigo: `P00${siguienteSeq}`, descripcion: "Servicio o producto", cantidad: 1, precioUnitario: 20.0, descuento: 0.0, gravaIva: true }
     ];
   } else {
     titulo.textContent = `Modificar factura #${base.id} (${base.numero})`;
-    document.getElementById("empNombre").value = base.empresa.nombre;
-    document.getElementById("empRazon").value = base.empresa.razonSocial;
-    document.getElementById("empRuc").value = base.empresa.ruc;
-    document.getElementById("empDireccion").value = base.empresa.direccion;
-    document.getElementById("empTelefono").value = base.empresa.telefono;
-    document.getElementById("empContabilidad").value = base.empresa.obligadoContabilidad;
     document.getElementById("facNumero").value = base.numero;
     document.getElementById("facFecha").value = base.fechaEmision;
     document.getElementById("facAmbiente").value = base.ambiente;
@@ -344,20 +327,15 @@ function eliminarFacturaActual() {
   const actual = facturas.find((f) => f.id === facturaSeleccionadaId);
   if (!actual) return;
 
-  if (facturas.length === 1) {
-    alert("Debe existir al menos una factura. Usa 'Restaurar ejemplo' si deseas reponer las facturas iniciales.");
-    return;
-  }
-
-  if (!confirm(`¿Deseas eliminar la factura #${actual.id} (${actual.numero}) de ${actual.cliente.nombre}?`)) {
+  if (!confirm(`¿Deseas eliminar la factura ${actual.numero} de ${actual.cliente.nombre}?`)) {
     return;
   }
 
   facturas = facturas.filter((f) => f.id !== actual.id);
-  facturaSeleccionadaId = facturas[0].id;
-  guardarFacturas();
+  facturaSeleccionadaId = facturas.length > 0 ? facturas[0].id : null;
+  guardarEstado();
 
-  if (modoEditor === "editar") {
+  if (facturas.length === 0 || modoEditor === "editar") {
     cerrarEditor();
   }
   renderizarTodo();
@@ -367,8 +345,9 @@ function guardarFormularioFactura(event) {
   event.preventDefault();
   sincronizarItemsDesdeDom();
 
+  const numeroIngresado = document.getElementById("facNumero").value.trim();
   const datosFactura = {
-    numero: document.getElementById("facNumero").value.trim(),
+    numero: numeroIngresado,
     fechaEmision: document.getElementById("facFecha").value.trim(),
     ambiente: document.getElementById("facAmbiente").value,
     tipoEmision: document.getElementById("facTipo").value,
@@ -395,16 +374,22 @@ function guardarFormularioFactura(event) {
 
   if (modoEditor === "nueva") {
     const nuevoId = facturas.reduce((max, f) => Math.max(max, f.id), 0) + 1;
+    const seqNum = extraerSecuencia(numeroIngresado);
+    ultimoCorrelativo = Math.max(ultimoCorrelativo + 1, seqNum);
     facturas.push({ id: nuevoId, ...datosFactura });
     facturaSeleccionadaId = nuevoId;
   } else if (modoEditor === "editar") {
     const idx = facturas.findIndex((f) => f.id === facturaSeleccionadaId);
     if (idx !== -1) {
+      const seqNum = extraerSecuencia(numeroIngresado);
+      if (seqNum > ultimoCorrelativo) {
+        ultimoCorrelativo = seqNum;
+      }
       facturas[idx] = { id: facturas[idx].id, ...datosFactura };
     }
   }
 
-  guardarFacturas();
+  guardarEstado();
   cerrarEditor();
   renderizarTodo();
 }
@@ -412,6 +397,14 @@ function guardarFormularioFactura(event) {
 function renderizarListaFacturas() {
   const ul = document.getElementById("listaFacturas");
   ul.innerHTML = "";
+
+  if (facturas.length === 0) {
+    const li = document.createElement("li");
+    li.className = "lista-vacia-msg";
+    li.textContent = "No hay facturas en el listado.";
+    ul.appendChild(li);
+    return;
+  }
 
   facturas.forEach((fac) => {
     const li = document.createElement("li");
@@ -428,12 +421,28 @@ function renderizarListaFacturas() {
   });
 }
 
+function actualizarBotonesDisponibles() {
+  const hayFacturas = facturas.length > 0;
+  document.getElementById("btnEditarFactura").disabled = !hayFacturas;
+  document.getElementById("btnEliminarFactura").disabled = !hayFacturas;
+  document.getElementById("btnImprimir").disabled = !hayFacturas;
+}
+
 function renderizarTodo() {
   renderizarListaFacturas();
+  actualizarBotonesDisponibles();
+
+  const contenedor = document.getElementById("contenedorReporte");
+  if (facturas.length === 0) {
+    facturaSeleccionadaId = null;
+    contenedor.innerHTML = generarHtmlEstadoVacio();
+    return;
+  }
+
   const factura = facturas.find((f) => f.id === facturaSeleccionadaId) || facturas[0];
   facturaSeleccionadaId = factura.id;
   const calc = calcularTotalesFactura(factura);
-  document.getElementById("contenedorReporte").innerHTML = generarHtmlFactura(factura, calc);
+  contenedor.innerHTML = generarHtmlFactura(factura, calc);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -459,14 +468,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("btnResetEjemplo").addEventListener("click", () => {
-    facturas = structuredClone(facturasIniciales);
-    facturaSeleccionadaId = facturas[0].id;
-    guardarFacturas();
+    facturas = [];
+    ultimoCorrelativo = 0;
+    facturaSeleccionadaId = null;
+    guardarEstado();
     cerrarEditor();
     renderizarTodo();
   });
 
   document.getElementById("btnImprimir").addEventListener("click", () => {
-    window.print();
+    if (facturas.length > 0) {
+      window.print();
+    }
   });
 });

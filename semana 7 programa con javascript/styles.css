@@ -68,11 +68,16 @@ body {
   color: #ffffff;
 }
 
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .btn-primario {
   background: #16a34a;
 }
 
-.btn-primario:hover {
+.btn-primario:hover:not(:disabled) {
   background: #15803d;
 }
 
@@ -80,7 +85,7 @@ body {
   background: #d97706;
 }
 
-.btn-secundario:hover {
+.btn-secundario:hover:not(:disabled) {
   background: #b45309;
 }
 
@@ -88,7 +93,7 @@ body {
   background: #dc2626;
 }
 
-.btn-peligro:hover {
+.btn-peligro:hover:not(:disabled) {
   background: #b91c1c;
 }
 
@@ -97,7 +102,7 @@ body {
   padding: 12px;
 }
 
-.btn-imprimir:hover {
+.btn-imprimir:hover:not(:disabled) {
   background: #0369a1;
 }
 
@@ -108,7 +113,7 @@ body {
   padding: 8px 10px;
 }
 
-.btn-ghost:hover {
+.btn-ghost:hover:not(:disabled) {
   background: #475569;
 }
 
@@ -118,7 +123,7 @@ body {
   font-size: 12px;
 }
 
-.btn-pequeno:hover {
+.btn-pequeno:hover:not(:disabled) {
   background: #0369a1;
 }
 
@@ -167,6 +172,12 @@ body {
   gap: 8px;
   overflow-y: auto;
   max-height: 340px;
+}
+
+.lista-vacia-msg {
+  font-size: 12px;
+  color: #94a3b8;
+  padding: 8px 4px;
 }
 
 .factura-item {
@@ -331,6 +342,26 @@ body {
   padding: 28px;
   border-radius: 4px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.estado-vacio {
+  text-align: center;
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.estado-vacio h3 {
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.estado-vacio p {
+  font-size: 13px;
+  color: #475569;
+  max-width: 440px;
 }
 
 .cabecera-grid {
