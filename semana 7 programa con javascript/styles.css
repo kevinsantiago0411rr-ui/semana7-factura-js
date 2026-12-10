@@ -1,0 +1,200 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #1e293b;
+  color: #0f172a;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 280px;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sidebar h2 {
+  font-size: 18px;
+  color: #ffffff;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 10px;
+}
+
+.sidebar h3 {
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.lista-facturas {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.factura-item {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.factura-item:hover,
+.factura-item.activa {
+  border-color: #38bdf8;
+  background: #0369a1;
+  color: #ffffff;
+}
+
+.btn-imprimir {
+  margin-top: auto;
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-imprimir:hover {
+  background: #0369a1;
+}
+
+.main-content {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-y: auto;
+}
+
+.factura-hoja {
+  width: 100%;
+  max-width: 780px;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 28px;
+  border-radius: 4px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.cabecera-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.box-borde {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.titulo-factura {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 6px;
+  color: #0f172a;
+}
+
+.seccion-titulo {
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 6px 10px;
+  margin-top: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+thead th {
+  background: #0f172a;
+  color: #ffffff;
+  padding: 7px 8px;
+  text-align: left;
+  border: 1px solid #0f172a;
+}
+
+tbody td {
+  background: #ffffff;
+  color: #0f172a;
+  padding: 7px 8px;
+  border: 1px solid #cbd5e1;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.inferior-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+  align-items: start;
+}
+
+.tabla-totales td {
+  background: #ffffff;
+  color: #0f172a;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.fila-total td {
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .sidebar {
+    display: none;
+  }
+  .main-content {
+    padding: 0;
+  }
+  .factura-hoja {
+    box-shadow: none;
+    max-width: 100%;
+    padding: 10px;
+    background: #ffffff;
+    color: #0f172a;
+  }
+}
