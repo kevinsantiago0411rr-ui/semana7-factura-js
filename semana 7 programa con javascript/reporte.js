@@ -84,7 +84,7 @@ function guardarFacturas() {
 
 let facturas = cargarFacturas();
 let facturaSeleccionadaId = facturas[0].id;
-let modoEditor = null; // "nueva" | "editar" | null
+let modoEditor = null;
 let itemsBorrador = [];
 
 function money(valor) {
@@ -118,13 +118,7 @@ function calcularTotalesFactura(factura) {
       subtotalIva0 += subtotalLinea;
     }
 
-    return {
-      ...item,
-      cantidad,
-      precioUnitario,
-      descuento: desc,
-      subtotalLinea
-    };
+    return { ...item, cantidad, precioUnitario, descuento: desc, subtotalLinea };
   });
 
   const subtotalSinImpuestos = subtotalIva15 + subtotalIva0;
@@ -227,34 +221,13 @@ function generarHtmlFactura(factura, calc) {
 
       <table class="tabla-totales">
         <tbody>
-          <tr>
-            <td>Subtotal IVA 15%</td>
-            <td class="text-right">${money(calc.subtotalIva15)}</td>
-          </tr>
-          <tr>
-            <td>Subtotal IVA 0%</td>
-            <td class="text-right">${money(calc.subtotalIva0)}</td>
-          </tr>
-          <tr>
-            <td>Subtotal sin impuestos</td>
-            <td class="text-right">${money(calc.subtotalSinImpuestos)}</td>
-          </tr>
-          <tr>
-            <td>Descuento</td>
-            <td class="text-right">${money(calc.descuentoTotal)}</td>
-          </tr>
-          <tr>
-            <td>IVA 15%</td>
-            <td class="text-right">${money(calc.iva15)}</td>
-          </tr>
-          <tr>
-            <td>Propina</td>
-            <td class="text-right">${money(calc.propina)}</td>
-          </tr>
-          <tr class="fila-total">
-            <td>VALOR TOTAL</td>
-            <td class="text-right">${money(calc.valorTotal)}</td>
-          </tr>
+          <tr><td>Subtotal IVA 15%</td><td class="text-right">${money(calc.subtotalIva15)}</td></tr>
+          <tr><td>Subtotal IVA 0%</td><td class="text-right">${money(calc.subtotalIva0)}</td></tr>
+          <tr><td>Subtotal sin impuestos</td><td class="text-right">${money(calc.subtotalSinImpuestos)}</td></tr>
+          <tr><td>Descuento</td><td class="text-right">${money(calc.descuentoTotal)}</td></tr>
+          <tr><td>IVA 15%</td><td class="text-right">${money(calc.iva15)}</td></tr>
+          <tr><td>Propina</td><td class="text-right">${money(calc.propina)}</td></tr>
+          <tr class="fila-total"><td>VALOR TOTAL</td><td class="text-right">${money(calc.valorTotal)}</td></tr>
         </tbody>
       </table>
     </div>
@@ -277,17 +250,6 @@ function renderizarItemsEditor() {
   const tbody = document.getElementById("cuerpoItemsEditor");
   tbody.innerHTML = "";
 
-  if (itemsBorrador.length === 0) {
-    itemsBorrador.push({
-      codigo: `P00${facturas.length + 1}`,
-      descripcion: "Producto nuevo",
-      cantidad: 1,
-      precioUnitario: 10.0,
-      descuento: 0.0,
-      gravaIva: true
-    });
-  }
-
   itemsBorrador.forEach((item, idx) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `
@@ -297,7 +259,7 @@ function renderizarItemsEditor() {
       <td><input type="number" min="0" step="0.01" class="item-precio" value="${item.precioUnitario}" required /></td>
       <td><input type="number" min="0" step="0.01" class="item-desc-val" value="${item.descuento}" /></td>
       <td class="text-center"><input type="checkbox" class="item-iva" ${item.gravaIva ? "checked" : ""} /></td>
-      <td class="text-center"><button type="button" class="btn-eliminar" data-idx="${idx}">Quitar</button></td>
+      <td class="text-center"><button type="button" class="btn-eliminar">Quitar</button></td>
     `;
 
     tr.querySelector(".btn-eliminar").addEventListener("click", () => {
@@ -313,8 +275,7 @@ function renderizarItemsEditor() {
 }
 
 function siguienteNumeroFactura() {
-  const correlativo = String(facturas.length + 1).padStart(9, "0");
-  return `001-001-${correlativo}`;
+  return `001-001-${String(facturas.length + 1).padStart(9, "0")}`;
 }
 
 function abrirEditor(tipo) {
@@ -325,38 +286,26 @@ function abrirEditor(tipo) {
 
   if (tipo === "nueva") {
     titulo.textContent = "Agregar nueva factura";
-    const hoy = new Date().toLocaleDateString("es-EC");
     document.getElementById("empNombre").value = base.empresa.nombre;
     document.getElementById("empRazon").value = base.empresa.razonSocial;
     document.getElementById("empRuc").value = base.empresa.ruc;
     document.getElementById("empDireccion").value = base.empresa.direccion;
     document.getElementById("empTelefono").value = base.empresa.telefono;
     document.getElementById("empContabilidad").value = base.empresa.obligadoContabilidad;
-
     document.getElementById("facNumero").value = siguienteNumeroFactura();
-    document.getElementById("facFecha").value = hoy;
+    document.getElementById("facFecha").value = new Date().toLocaleDateString("es-EC");
     document.getElementById("facAmbiente").value = "PRUEBAS";
     document.getElementById("facTipo").value = "NORMAL";
-
     document.getElementById("cliNombre").value = "";
     document.getElementById("cliIdentificacion").value = "";
     document.getElementById("cliDireccion").value = "";
     document.getElementById("cliTelefono").value = "";
     document.getElementById("cliCorreo").value = "";
-
     document.getElementById("facFormaPago").value = "Efectivo";
     document.getElementById("facPlazo").value = "0 días";
     document.getElementById("facPropina").value = "0.00";
-
     itemsBorrador = [
-      {
-        codigo: `P00${facturas.length + 1}`,
-        descripcion: "Servicio o producto",
-        cantidad: 1,
-        precioUnitario: 20.0,
-        descuento: 0.0,
-        gravaIva: true
-      }
+      { codigo: `P00${facturas.length + 1}`, descripcion: "Servicio o producto", cantidad: 1, precioUnitario: 20.0, descuento: 0.0, gravaIva: true }
     ];
   } else {
     titulo.textContent = `Modificar factura #${base.id} (${base.numero})`;
@@ -366,22 +315,18 @@ function abrirEditor(tipo) {
     document.getElementById("empDireccion").value = base.empresa.direccion;
     document.getElementById("empTelefono").value = base.empresa.telefono;
     document.getElementById("empContabilidad").value = base.empresa.obligadoContabilidad;
-
     document.getElementById("facNumero").value = base.numero;
     document.getElementById("facFecha").value = base.fechaEmision;
     document.getElementById("facAmbiente").value = base.ambiente;
     document.getElementById("facTipo").value = base.tipoEmision;
-
     document.getElementById("cliNombre").value = base.cliente.nombre;
     document.getElementById("cliIdentificacion").value = base.cliente.identificacion;
     document.getElementById("cliDireccion").value = base.cliente.direccion;
     document.getElementById("cliTelefono").value = base.cliente.telefono;
     document.getElementById("cliCorreo").value = base.cliente.correo;
-
     document.getElementById("facFormaPago").value = base.formaPago;
     document.getElementById("facPlazo").value = base.plazo;
     document.getElementById("facPropina").value = Number(base.propina || 0).toFixed(2);
-
     itemsBorrador = structuredClone(base.items);
   }
 
@@ -393,6 +338,29 @@ function abrirEditor(tipo) {
 function cerrarEditor() {
   modoEditor = null;
   document.getElementById("panelEditor").classList.add("oculto");
+}
+
+function eliminarFacturaActual() {
+  const actual = facturas.find((f) => f.id === facturaSeleccionadaId);
+  if (!actual) return;
+
+  if (facturas.length === 1) {
+    alert("Debe existir al menos una factura. Usa 'Restaurar ejemplo' si deseas reponer las facturas iniciales.");
+    return;
+  }
+
+  if (!confirm(`¿Deseas eliminar la factura #${actual.id} (${actual.numero}) de ${actual.cliente.nombre}?`)) {
+    return;
+  }
+
+  facturas = facturas.filter((f) => f.id !== actual.id);
+  facturaSeleccionadaId = facturas[0].id;
+  guardarFacturas();
+
+  if (modoEditor === "editar") {
+    cerrarEditor();
+  }
+  renderizarTodo();
 }
 
 function guardarFormularioFactura(event) {
@@ -427,8 +395,7 @@ function guardarFormularioFactura(event) {
 
   if (modoEditor === "nueva") {
     const nuevoId = facturas.reduce((max, f) => Math.max(max, f.id), 0) + 1;
-    const nuevaFactura = { id: nuevoId, ...datosFactura };
-    facturas.push(nuevaFactura);
+    facturas.push({ id: nuevoId, ...datosFactura });
     facturaSeleccionadaId = nuevoId;
   } else if (modoEditor === "editar") {
     const idx = facturas.findIndex((f) => f.id === facturaSeleccionadaId);
@@ -467,14 +434,13 @@ function renderizarTodo() {
   facturaSeleccionadaId = factura.id;
   const calc = calcularTotalesFactura(factura);
   document.getElementById("contenedorReporte").innerHTML = generarHtmlFactura(factura, calc);
-  console.log("Reporte de factura generado:", { factura, calc });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   renderizarTodo();
-
   document.getElementById("btnNuevaFactura").addEventListener("click", () => abrirEditor("nueva"));
   document.getElementById("btnEditarFactura").addEventListener("click", () => abrirEditor("editar"));
+  document.getElementById("btnEliminarFactura").addEventListener("click", eliminarFacturaActual);
   document.getElementById("btnCerrarEditor").addEventListener("click", cerrarEditor);
   document.getElementById("btnCancelarEditor").addEventListener("click", cerrarEditor);
   document.getElementById("formFactura").addEventListener("submit", guardarFormularioFactura);
